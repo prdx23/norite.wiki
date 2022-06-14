@@ -156,6 +156,18 @@ Special templates, such as templates for sitemap.xml, rss/atom templates and rob
 To print the entire context received by any template you can add `{% debug %}` anywhere in the template.
 
 Each `Page()` object has the following properties available:
+- [page.content](https://github.com/prdx23/norite/wiki#pagecontent)
+- [page.permalink](https://github.com/prdx23/norite/wiki#pagepermalink)
+- [page.path](https://github.com/prdx23/norite/wiki#pagepath)
+- [page.sections](https://github.com/prdx23/norite/wiki#pagesections)
+- [page.assets](https://github.com/prdx23/norite/wiki#pageassets)
+- [page.parent](https://github.com/prdx23/norite/wiki#pageparent)
+- [page.root](https://github.com/prdx23/norite/wiki#pageroot)
+- [page.is_leaf](https://github.com/prdx23/norite/wiki#pageis_leaf)
+- [page.is_page](https://github.com/prdx23/norite/wiki#pageis_page-and-pageis_asset)
+- [page.is_asset](https://github.com/prdx23/norite/wiki#pageis_page-and-pageis_asset)
+- [page.raw_content](https://github.com/prdx23/norite/wiki#pageraw_content)
+
 
 ### `page.content`
 A string containing this page's markdown content rendered as HTML. This will be empty for `index.toml` and `index.json` style pages.
@@ -269,6 +281,8 @@ Example:
 
 ## Templates - Custom global functions
 In addition to the builtin [global functions provided by jinja2](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-global-functions) norite provides the following additional functions:
+- [now()](https://github.com/prdx23/norite/wiki#now)
+- [datetime()](https://github.com/prdx23/norite/wiki#datetime)
 
 ### `now()`
 Returns the current time in UTC as a python [Datetime()](https://docs.python.org/3/library/datetime.html) object.
@@ -291,6 +305,14 @@ Example:
 
 ## Templates - Custom filters
 In addition to the builtin [filters provided by jinja2](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-builtin-filters) norite provides the following additional filters:
+- [all_pages](https://github.com/prdx23/norite/wiki#all_pages)
+- [strftime](https://github.com/prdx23/norite/wiki#strftime)
+- [markdown](https://github.com/prdx23/norite/wiki#markdown-and-md)
+- [md](https://github.com/prdx23/norite/wiki#markdown-and-md)
+- [highlight](https://github.com/prdx23/norite/wiki#highlight-and-hl)
+- [hl](https://github.com/prdx23/norite/wiki#highlight-and-hl)
+- [date_sort](https://github.com/prdx23/norite/wiki#date_sort)
+- [weight_sort](https://github.com/prdx23/norite/wiki#weight_sort)
 
 
 ### `all_pages`
