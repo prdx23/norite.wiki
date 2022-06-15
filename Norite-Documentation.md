@@ -1,6 +1,4 @@
-# Norite Documentation
-
-## Commands
+# Commands
 norite registers the following commands:
 
 - `norite init`  
@@ -21,7 +19,7 @@ norite registers the following commands:
     Print the above message
 
 
-## Content Structure
+# Content Structure
 Norite uses the following directories:
 ```
 Website root
@@ -71,7 +69,7 @@ Here is an example showing how norite would generate urls for an imaginary websi
 
 Both the `content` and `static` folders can contain all kinds of files in any kind of folder structure that you prefer. All content inside the `content` and `static` folders is exposed directly as a tree data-structure to the templates and this tree is also used to generate the permalinks for each page. Assets (any files that are not markdown) can be placed anywhere in the `content` folder or placed separately in the `static` folder.
 
-## Pages
+# Pages
 Any markdown files in the content folder at any nested level will be detected and rendered into HTML. Markdown files can have Jinja2 templates embedded in them, and can also __*optionally*__ include a TOML frontmatter at the top.
 
 There are no required variables for the frontmatter. However, the following __*optional*__ variables, if present in the frontmatter, are recognized by norite - 
@@ -96,13 +94,13 @@ custom_var = 'custom variable'
 
 In addition to these, any other variables that are defined in the frontmatter would also be available directly in the templates.
 
-## Index files
+# Index files
 If you want a folder to also render its own HTML page, you can put a specially named `index.md` file in it, similar to how `index.html` named files are used in HTML. These behave exactly the same as any other markdown files with the only exception being their name, and can be placed at any nested level in the `content` folder.
 
 It is helpful in many cases to just specify some raw data that can be passed to a template and rendered, without needing to pass through an markdown renderer. For these cases, an `index.toml`  or `index.json` can be used instead of `index.md`. Any of the special variables mentioned in the frontmatter section above will also be detected if present in these files. Any `.toml` or `.json` files **not** named "index" would be treated as normal assets and wont render as a page.
 
 
-## Config file
+# Config file
 An empty `config.toml` file is enough for norite to recognize and build the website, but it is recommended to define the `baseurl` before deploying to the internet. The config file can be used to override some of the defaults, enable optional features or define custom global variables:
 
 ```toml
@@ -141,7 +139,7 @@ compiler = 'libsass'
 
 In addition to these, any other variables defined here would also be available directly in the templates.
 
-## Templates
+# Templates
 
 Templates are [Jinja2](https://palletsprojects.com/p/jinja) files present in the `source/templates` folder. Files inside this folder can be placed in any preferable directory structure.  The only required template file is `index.html` placed at the root of the templates folder, this template is used as the default for all pages if no other template is specified.
 
@@ -387,7 +385,7 @@ Example:
 ```
 
 
-## Syntax Highlighting
+# Syntax Highlighting
 
 Any code inside markdown present inside fenced code blocks (inside ` `` `  or ` ``` ``` `) is automatically syntax highlighted via [pygments](https://pygments.org/). If you want to manually highlight any strings containing code you can use the `highlight` or `hl` filters that norite provides.
 
@@ -406,7 +404,7 @@ The HTML representing the code is annotated using CSS classes, and no colors wil
    ```
 
 
-## Rss / Atom Feeds
+# Rss / Atom Feeds
 
 Norite has the option to parse custom rss / atom templates if enabled in the config. As norite's goal is to provide as much flexibility as possible for the website's structure, it cannot automatically generate a rss/atom feed for it and you would have to provide your own template.
 
@@ -476,7 +474,7 @@ And an example Atom template:
 
 Modify the for loops in the above examples to match the structure of your website.
 
-## Sass
+# Sass
 
 Norite has the option to also compile [sass stylesheets](https://sass-lang.com/) when building the website. Enable sass compilation in the config, place `.sass` or `.scss` files in `sources/sass` and when the website is built, compiled CSS files will be placed in `dist/css` folder. Norite can use two different sass compilers, both with their pros and cons:
 
