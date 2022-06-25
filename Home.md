@@ -1,7 +1,14 @@
 # Table of contents
 - [Commands](https://github.com/prdx23/norite/wiki#commands)
-- [Commands](https://github.com/prdx23/norite/wiki#commands)
-- [Commands](https://github.com/prdx23/norite/wiki#commands)
+- [Content Structure](https://github.com/prdx23/norite/wiki#content-structure)
+- [Pages](https://github.com/prdx23/norite/wiki#pages)
+- [Index File](https://github.com/prdx23/norite/wiki#index-files)
+- [Config File](https://github.com/prdx23/norite/wiki#config-file)
+- [Templates](https://github.com/prdx23/norite/wiki#templates)
+- [Syntax Highlighting](https://github.com/prdx23/norite/wiki#syntax-highlighting)
+- [RSS/Atom Feeds](https://github.com/prdx23/norite/wiki#rss--atom-feeds)
+- [Sass](https://github.com/prdx23/norite/wiki#sass)
+
 
 # Commands
 norite registers the following commands:
