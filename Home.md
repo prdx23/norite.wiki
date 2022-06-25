@@ -1,3 +1,8 @@
+# Table of contents
+- [Commands](https://github.com/prdx23/norite/wiki#commands)
+- [Commands](https://github.com/prdx23/norite/wiki#commands)
+- [Commands](https://github.com/prdx23/norite/wiki#commands)
+
 # Commands
 norite registers the following commands:
 
