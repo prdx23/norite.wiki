@@ -28,7 +28,10 @@ norite registers the following commands:
         Specify alternate port, default is `1234`
 
 - `norite -h`  
-    Print the above message
+    Print the help message
+
+- `norite -v`  
+    Print the version number
 
 
 # Content Structure
@@ -37,7 +40,6 @@ Norite uses the following directories:
 Website root
 ├── config.toml
 ├── content/
-├── static/
 ├── dist/
 └── source/
     ├── templates/
@@ -45,7 +47,6 @@ Website root
 ```
 
 `content/` stores all website content and assets  
-`static/` is an additional place to store assets separate from content  
 `source/templates` contains all jinja2 templates used to build the website  
 `source/sass` contains all sass/scss files that would be compiled to css if enabled  
 `dist/` is the output folder for all generated files  
@@ -54,6 +55,7 @@ Here is an example showing how norite would generate urls for an imaginary websi
 ```
 ./content
 ├── index.md                    ---> example.com
+├── about.md                    ---> example.com/about
 ├── blog 
 │   ├── index.md                ---> example.com/blog
 │   ├── article-1.md            ---> example.com/article-1
@@ -70,8 +72,6 @@ Here is an example showing how norite would generate urls for an imaginary websi
 │       └── image2.png          ---> example.com/portfolio/images/image2.png
 ├── projects 
 │   └── index.json              ---> example.com/projects
-│ 
-./static
 ├── css 
 │   └── main.css                ---> example.com/css/main.css
 ├── fonts 
@@ -79,12 +79,12 @@ Here is an example showing how norite would generate urls for an imaginary websi
 └── favicon.ico                 ---> example.com/favicon.ico
 ```
 
-Both the `content` and `static` folders can contain all kinds of files in any kind of folder structure that you prefer. All content inside the `content` and `static` folders is exposed directly as a tree data-structure to the templates and this tree is also used to generate the permalinks for each page. Assets (any files that are not markdown) can be placed anywhere in the `content` folder or placed separately in the `static` folder.
+The `content` folder can contain all kinds of files in any kind of folder structure that you prefer. All content inside the `content` folder is exposed directly as a tree data-structure to the templates. This tree is also used to generate the permalinks for each page and the structure of the generated website will mimic the structure of the content folder with rendered HTML files in place of markdown and index files.
 
 # Pages
-Any markdown files in the content folder at any nested level will be detected and rendered into HTML. Markdown files can have Jinja2 templates embedded in them, and can also __*optionally*__ include a TOML frontmatter at the top.
+Any markdown files in the content folder at any nested level will be detected and rendered into HTML. Markdown files can have Jinja2 templates embedded in them, and can also optionally include a TOML frontmatter at the top.
 
-There are no required variables for the frontmatter. However, the following __*optional*__ variables, if present in the frontmatter, are recognized by norite - 
+There are no required variables for the frontmatter. However, the following optional variables, if present in the frontmatter, are recognized by norite - 
 ```markdown
 ---
 # if present, use the specified template for this page
@@ -123,9 +123,6 @@ baseurl = 'https://example.com'
 # override content folder
 content = 'custom_content_folder'
 
-# override static folder
-static = 'custom_static_folder'
-
 # override output folder
 output = 'custom_output_folder'
 
@@ -155,21 +152,22 @@ In addition to these, any other variables defined here would also be available d
 
 Templates are [Jinja2](https://palletsprojects.com/p/jinja) files present in the `source/templates` folder. Files inside this folder can be placed in any preferable directory structure.  The only required template file is `index.html` placed at the root of the templates folder, this template is used as the default for all pages if no other template is specified.
 
-All jinja2 templates rendered as pages and all templates embedded inside markdown receive the exact same context. This context contains the following 3 variables:
+All jinja2 templates rendered as pages and all templates embedded inside markdown receive the exact same context. This context contains the following 2 variables:
 
 - `page`: A `Page()` object representing the current page, 
-- `static`: A `Page()` object representing the tree for `static` folder
 - `config`: A python `dict()` containing all variables from `config.toml`
 
 Special templates, such as templates for sitemap.xml, rss/atom templates and robots.txt receive a variable called `root` instead of `page` containing a `Page()` object representing the root, as there is no "current page" for these templates.
 
 To print the entire context received by any template you can add `{% debug %}` anywhere in the template.
 
-Each `Page()` object has the following properties available:
+In norite, all files that will render to a HTML page or folders that contain files that render to a HTML page are called "page" and are represented by a `Page()` object. All other files are called "asset" and are represented by a `Asset()` object, with is just an alias for `Page()` named differently to make it easy to differentiate and reduce confusion.
+
+Each `Page()` (or `Asset()`) object has the following properties available:
 - [page.content](https://github.com/prdx23/norite/wiki#pagecontent)
 - [page.permalink](https://github.com/prdx23/norite/wiki#pagepermalink)
 - [page.path](https://github.com/prdx23/norite/wiki#pagepath)
-- [page.sections](https://github.com/prdx23/norite/wiki#pagesections)
+- [page.pages](https://github.com/prdx23/norite/wiki#pagepages)
 - [page.assets](https://github.com/prdx23/norite/wiki#pageassets)
 - [page.parent](https://github.com/prdx23/norite/wiki#pageparent)
 - [page.root](https://github.com/prdx23/norite/wiki#pageroot)
@@ -189,7 +187,7 @@ Example:
   
 
 ### `page.permalink`
-A string containing this page's relative URL. Always starts with a `/`.
+A string containing this page's relative URL. Always starts with a `/`. If the `page` object represents a folder that has no [index file](https://github.com/prdx23/norite/wiki#index-files) associated with it, then the permalink will be empty.
 
 Example:
 ```jinja2
@@ -206,13 +204,13 @@ Example:
 ```
 
 
-### `page.sections`
-A list of `Page()` objects containing the immediate child pages for this page.
+### `page.pages`
+A list of `Page()` objects containing the immediate child pages for this page. Pages can be both child markdown files or folders containing markdown files.
 
 Example:
 ```jinja2
 <nav>
-    {% for inner_page in page.sections %}
+    {% for inner_page in page.pages %}
         <a href='{{ inner_page.permalink }}'> {{ inner_page.custom_title }} </a>
     {% endblock %}
 </nav>
@@ -221,7 +219,7 @@ Note: here `custom_title` is an assumed custom variable in frontmatter.
 
 
 ### `page.assets`
-A list of `Asset()` objects containing all assets present alongside this page. The `Asset()` object is basically an alias for a `Page()` object named differently to make it easy to differentiate and reduce confusion.
+A list of `Asset()` objects containing all assets present alongside this page. Assets can be any non-markdown files or folders containing all kinds of files other than markdown.
 
 Example:
 ```jinja2
@@ -239,7 +237,7 @@ Example:
 <a href='{{ page.parent.permalink }}'> Go Back! </a>
 
 <!-- sibling pages -->
-{% for sibling in page.parent.sections %}
+{% for sibling in page.parent.pages %}
     {{ sibling }}
 {% endblock %}
 ```
@@ -253,8 +251,8 @@ Example:
 <a href='{{ page.root.permalink }}'> home </a>
 
 <!-- extract one section of the website from multiple -->
-{% set blogs_section = page.root.sections | selectattr('section_name', 'blogs') %}
-{% for article in blogs_section.sections %}
+{% set blogs_section = page.root.pages | selectattr('section_name', 'blogs') %}
+{% for article in blogs_section.pages %}
     {{ article.permalink }}
 {% endblock %}
 ```
@@ -382,8 +380,8 @@ If a list of `Page()` objects contains pages that specified a date in their fron
 
 Example:
 ```jinja2
-{{ page.sections | date_sort() }}
-{{ page.sections | date_sort(reverse=True) }}
+{{ page.pages | date_sort() }}
+{{ page.pages | date_sort(reverse=True) }}
 ```
 
 
@@ -392,8 +390,8 @@ If a list of `Page()` objects contains pages that specified a weight in their fr
 
 Example:
 ```jinja2
-{{ page.sections | weight_sort() }}
-{{ page.sections | weight_sort(reverse=True) }}
+{{ page.pages | weight_sort() }}
+{{ page.pages | weight_sort(reverse=True) }}
 ```
 
 
@@ -438,7 +436,7 @@ Here's an example RSS template:
         <docs>http://www.rssboard.org/rss-specification</docs>
         <copyright>Copyright {{ now() | strftime('%Y') }}</copyright>
 
-        {%- for page in root.sections | date_sort(reverse=True) %}
+        {%- for page in root.pages | date_sort(reverse=True) %}
         <item>
             <title>{{ page.title }}</title>
             <link>{{ config['baseurl'] ~ page.permalink }}</link>
@@ -471,7 +469,7 @@ And an example Atom template:
     <logo>/logo.jpg</logo>
     <generator uri="https://github.com/prdx23/norite">Norite</generator>
 
-    {%- for page in root.sections | date_sort(reverse=True) %}
+    {%- for page in root.pages | date_sort(reverse=True) %}
     <entry>
         <title>{{ page.title }}</title>
         <id>{{ config['baseurl'] ~ page.permalink }}</id>
