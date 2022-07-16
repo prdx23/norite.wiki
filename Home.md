@@ -14,18 +14,26 @@
 norite registers the following commands:
 
 - `norite init`  
-    Initialize a new project in the current directory
+    Initialize a new project in the current directory  
     
 - `norite build`  
-    Delete the output directory and rebuild the website
+    Delete the output directory and rebuild the website  
+    It has the following optional arguments available:  
+    - `--drafts`
+        Include files/folders marked as drafts in output
     
 - `norite serve`  
-    Start a dev server, reloads automatically on file changes.  
-    It has the following optional arguments available:
+    Start a dev server, reloads automatically on file changes.    
+    It has the following optional arguments available:  
     - `-b --bind 0.0.0.0`
         Specify alternate host, default is `localhost`
     - `-p --port 8000`
         Specify alternate port, default is `1234`
+    - `--drafts`
+        Include files/folders marked as drafts in output
+
+- `norite -f FILE`  
+    Use a custom .toml file for config, default is `config.toml`
 
 - `norite -h`  
     Print the help message
@@ -80,6 +88,9 @@ Here is an example showing how norite would generate urls for an imaginary websi
 ```
 
 The `content` folder can contain all kinds of files in any kind of folder structure that you prefer. All content inside the `content` folder is exposed directly as a tree data-structure to the templates. This tree is also used to generate the permalinks for each page and the structure of the generated website will mimic the structure of the content folder with rendered HTML files in place of markdown and index files.
+
+## Drafts
+Any folders, markdown files or assets who's name start with an underscore (`_`) will be marked as a draft and will not be rendered by default. To preview draft files on the dev server or include them in the build output `--drafts` CLI option can be used.
 
 # Pages
 Any markdown files in the content folder at any nested level will be detected and rendered into HTML. Markdown files can have Jinja2 templates embedded in them, and can also optionally include a TOML frontmatter at the top.
@@ -147,6 +158,15 @@ compiler = 'libsass'
 ```
 
 In addition to these, any other variables defined here would also be available directly in the templates.
+
+It is possible to have different configurations for different scenarios by using the `-f` CLI option. For example, config files for development and production environments can be saved in different files and then used like so:
+```shell
+# use dev config with dev server
+norite -f dev.config.toml serve
+
+# build for prod with different config
+norite -f prod.config.toml build
+```
 
 # Templates
 
