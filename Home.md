@@ -33,7 +33,7 @@ norite registers the following commands:
         Include files/folders marked as drafts in output
 
 - `norite -f FILE`  
-    Use a custom .toml file for config, default is `config.toml`
+    Use a custom .toml file for config, default is `norite.toml`
 
 - `norite -h`  
     Print the help message
@@ -46,7 +46,7 @@ norite registers the following commands:
 Norite uses the following directories:
 ```
 Website root
-├── config.toml
+├── norite.toml
 ├── content/
 ├── dist/
 └── source/
@@ -124,7 +124,7 @@ It is helpful in many cases to just specify some raw data that can be passed to 
 
 
 # Config file
-An empty `config.toml` file is enough for norite to recognize and build the website, but it is recommended to define the `baseurl` before deploying to the internet. The config file can be used to override some of the defaults, enable optional features or define custom global variables:
+An empty `norite.toml` file is enough for norite to recognize and build the website, but it is recommended to define the `baseurl` before deploying to the internet. The config file can be used to override some of the defaults, enable optional features or define custom global variables:
 
 ```toml
 # website's base url, used to generate sitemap.xml and in the default robots.txt
@@ -162,10 +162,10 @@ In addition to these, any other variables defined here would also be available d
 It is possible to have different configurations for different scenarios by using the `-f` CLI option. For example, config files for development and production environments can be saved in different files and then used like so:
 ```shell
 # use dev config with dev server
-norite -f dev.config.toml serve
+norite -f dev.norite.toml serve
 
 # build for prod with different config
-norite -f prod.config.toml build
+norite -f prod.norite.toml build
 ```
 
 # Templates
@@ -175,7 +175,7 @@ Templates are [Jinja2](https://palletsprojects.com/p/jinja) files present in the
 All jinja2 templates rendered as pages and all templates embedded inside markdown receive the exact same context. This context contains the following 2 variables:
 
 - `page`: A `Page()` object representing the current page, 
-- `config`: A python `dict()` containing all variables from `config.toml`
+- `config`: A python `dict()` containing all variables from `norite.toml`
 
 Special templates, such as templates for sitemap.xml, rss/atom templates and robots.txt receive a variable called `root` instead of `page` containing a `Page()` object representing the root, as there is no "current page" for these templates.
 
