@@ -1,519 +1,582 @@
-# Table of contents
-- [Commands](https://github.com/prdx23/norite/wiki#commands)
-- [Content Structure](https://github.com/prdx23/norite/wiki#content-structure)
-- [Pages](https://github.com/prdx23/norite/wiki#pages)
-- [Index File](https://github.com/prdx23/norite/wiki#index-files)
-- [Config File](https://github.com/prdx23/norite/wiki#config-file)
-- [Templates](https://github.com/prdx23/norite/wiki#templates)
-- [Syntax Highlighting](https://github.com/prdx23/norite/wiki#syntax-highlighting)
-- [RSS/Atom Feeds](https://github.com/prdx23/norite/wiki#rss--atom-feeds)
-- [Sass](https://github.com/prdx23/norite/wiki#sass)
+# Table of Contents
+- [Quick Start](#quick-start)
+- [Directory Structure](#directory-structure)
+- [Content](#content)
+- [Templates](#templates)
+- [Config](#config)
+- [Advanced Features](#advanced-features)
 
+# Quick Start
 
-# Commands
-norite registers the following commands:
-
-- `norite init`  
-    Initialize a new project in the current directory  
-    
-- `norite build`  
-    Delete the output directory and rebuild the website  
-    It has the following optional arguments available:  
-    - `--drafts`
-        Include files/folders marked as drafts in output
-    
-- `norite serve`  
-    Start a dev server, reloads automatically on file changes.    
-    It has the following optional arguments available:  
-    - `-b --bind 0.0.0.0`
-        Specify alternate host, default is `localhost`
-    - `-p --port 8000`
-        Specify alternate port, default is `1234`
-    - `--drafts`
-        Include files/folders marked as drafts in output
-
-- `norite -f FILE`  
-    Use a custom .toml file for config, default is `norite.toml`
-
-- `norite -h`  
-    Print the help message
-
-- `norite -v`  
-    Print the version number
-
-
-# Content Structure
-Norite uses the following directories:
-```
-Website root
-├── norite.toml
-├── content/
-├── dist/
-└── source/
-    ├── templates/
-    └── sass/
+1. Install norite and create an empty config file:
+```sh
+npm install --save-dev norite
+echo 'export default {}' > norite.config.js
 ```
 
-`content/` stores all website content and assets  
-`source/templates` contains all jinja2 templates used to build the website  
-`source/sass` contains all sass/scss files that would be compiled to css if enabled  
-`dist/` is the output folder for all generated files  
-
-Here is an example showing how norite would generate urls for an imaginary website using the directory structure:
+2. Create the project structure:
 ```
-./content
-├── index.md                    ---> example.com
-├── about.md                    ---> example.com/about
-├── blog 
-│   ├── index.md                ---> example.com/blog
-│   ├── article-1.md            ---> example.com/article-1
-│   ├── article-2 
-│   │   ├── index.md            ---> example.com/article-2
-│   │   ├── some_image.png      ---> example.com/article-2/some_image.png
-│   │   └── another_image.png   ---> example.com/article-2/another_image.png
-│   └── article-3.md            ---> example.com/article-3
-├── portfolio 
-│   ├── index.md                ---> example.com/portfolio
-│   ├── custom_script.js        ---> example.com/portfolio/custom_script.js
-│   └── images 
-│       ├── image1.png          ---> example.com/portfolio/images/image1.png
-│       └── image2.png          ---> example.com/portfolio/images/image2.png
-├── projects 
-│   └── index.json              ---> example.com/projects
-├── css 
-│   └── main.css                ---> example.com/css/main.css
-├── fonts 
-│   └── sans-serif.ttf          ---> example.com/fonts/sans-serif.ttf
-└── favicon.ico                 ---> example.com/favicon.ico
+project root
+├── norite.config.js
+└── src/
+    ├── content/
+    │   └── index.md
+    └── templates/
+        └── Home.tsx
 ```
 
-The `content` folder can contain all kinds of files in any kind of folder structure that you prefer. All content inside the `content` folder is exposed directly as a tree data-structure to the templates. This tree is also used to generate the permalinks for each page and the structure of the generated website will mimic the structure of the content folder with rendered HTML files in place of markdown and index files.
-
-## Drafts
-Any folders, markdown files or assets who's name start with an underscore (`_`) will be marked as a draft and will not be rendered by default. To preview draft files on the dev server or include them in the build output `--drafts` CLI option can be used.
-
-# Pages
-Any markdown files in the content folder at any nested level will be detected and rendered into HTML. Markdown files can have Jinja2 templates embedded in them, and can also optionally include a TOML frontmatter at the top.
-
-There are no required variables for the frontmatter. However, the following optional variables, if present in the frontmatter, are recognized by norite - 
+3. Add content to `src/content/index.md`:
 ```markdown
 ---
-# if present, use the specified template for this page
-template = 'custom.html'
-
-# if present, use the specified template for all child pages to this page
-child_template = 'custom.html'
-
-# if present, can be used by the `weight_sort` jinja filter
-weight = 1
-
-# if present, can be used by the `date_sort` jinja filter and for mentioning "last modified" in the sitemap
-date = '2022-04-10'
-
-# any other variables are directly passed through to templates
-custom_var = 'custom variable'
+template: 'Home'
+title: 'Hello!'
 ---
+# A Heading
+Hello, world!
 ```
 
-In addition to these, any other variables that are defined in the frontmatter would also be available directly in the templates.
+4. Create a template function in `src/templates/Home.tsx`:
+```tsx
+import { Template, Render } from 'norite'
 
-# Index files
-If you want a folder to also render its own HTML page, you can put a specially named `index.md` file in it, similar to how `index.html` named files are used in HTML. These behave exactly the same as any other markdown files with the only exception being their name, and can be placed at any nested level in the `content` folder.
-
-It is helpful in many cases to just specify some raw data that can be passed to a template and rendered, without needing to pass through an markdown renderer. For these cases, an `index.toml`  or `index.json` can be used instead of `index.md`. Any of the special variables mentioned in the frontmatter section above will also be detected if present in these files. Any `.toml` or `.json` files **not** named "index" would be treated as normal assets and wont render as a page.
-
-
-# Config file
-An empty `norite.toml` file is enough for norite to recognize and build the website, but it is recommended to define the `baseurl` before deploying to the internet. The config file can be used to override some of the defaults, enable optional features or define custom global variables:
-
-```toml
-# website's base url, used to generate sitemap.xml and in the default robots.txt
-# define without any slash at the end
-baseurl = 'https://example.com'
-
-# override content folder
-content = 'custom_content_folder'
-
-# override output folder
-output = 'custom_output_folder'
-
-# any custom variables can be added here
-custom_var = 'custom variable'
-
-[rss]
-
-# enable rss support
-enable = false
-
-# can be anything, usually its `rss.xml` or `atom.xml`
-filename = 'rss.xml'
-
-[sass]
-
-# enable sass compilation support
-enable = false
-
-# compiler to use, valid options are - "libass" or "dartsass"
-compiler = 'libsass'
+const Home: Template = (context) => {
+    return <html>
+        <head>
+            <title>${context.frontmatter.title}</title>
+        </head>
+        <body>
+            <header> ${context.frontmatter.title} </header>
+            <Render tag='main' html={context.content} />
+        </body>
+    </html>
+}
+export default Home
 ```
 
-In addition to these, any other variables defined here would also be available directly in the templates.
-
-It is possible to have different configurations for different scenarios by using the `-f` CLI option. For example, config files for development and production environments can be saved in different files and then used like so:
-```shell
-# use dev config with dev server
-norite -f dev.norite.toml serve
-
-# build for prod with different config
-norite -f prod.norite.toml build
+5. Run the development server and open `http://localhost:2323` to see your website:
+```sh
+npx norite dev
 ```
+
+6. Build the website for production. The static files generated can be deployed with a simple server like nginx or caddy, or by using a hosting provider like Github Pages, Cloudflare, Netlify etc.
+```sh
+npx norite build
+```
+
+
+# Directory Structure
+
+Norite uses two directories - one for [content](#content) (default: `src/content`) and one for [templates](#templates) (default: `src/templates`). There are no rules for how files inside these directories should be placed and they can be in any structure. Layout and URLs of the generated website map directly to the layout of the content directory. The project folder for an example website might look like this:
+
+```
+project root
+├── norite.config.js
+├── postcss.config.js
+└── src
+    ├── content
+    │   ├── favicon.ico
+    │   ├── index.json                  --> example.com
+    │   ├── robots.txt
+    │   ├── [rss.xml].json              --> example.com/rss.xml
+    │   ├── [sitemap.xml].json          --> example.com/sitemap.xml
+    │   ├── about
+    │   │   └── index.md                --> example.com/about
+    │   ├── articles
+    │   │   ├── article1
+    │   │   │   ├── index.md            --> example.com/articles/article1
+    │   │   │   ├── image.png
+    │   │   │   └── styles.css
+    │   │   ├── article2
+    │   │   │   ├── index.md            --> example.com/articles/article2
+    │   │   │   └── custom_script.js
+    │   │   └── index.md                --> example.com/articles
+    │   └── projects
+    │       └── index.json              --> example.com/projects
+    └── templates
+        ├── components
+        │   └── Navbar.tsx
+        ├── css
+        │   ├── global.css
+        │   ├── fonts.css
+        │   └── theme.css
+        ├── layouts
+        │   ├── BaseLayout.tsx
+        │   └── PageLayout.tsx
+        ├── pages
+        │   ├── About.tsx
+        │   ├── ArticleList.tsx
+        │   ├── ArticlePage.tsx
+        │   ├── Home.tsx
+        │   ├── ProjectList.tsx
+        │   ├── Rss.tsx
+        │   └── Sitemap.tsx
+        └── utils.ts
+```
+
+
+# Content
+
+All files inside the content directory that are not one of the content types described below are treated as assets. They would be directly copied to the generated website without any modifications and maintain their original directory structure. Norite has the following content types:
+
+## Markdown
+
+All markdown (`.md`) files in the content directory are parsed and converted to HTML. HTML files will have the same name as the markdown files, eg. `src/content/articles/title.md` would generate `dist/articles/title.html` and `src/content/projects/index.md` would generate `dist/projects/index.html`.
+
+Markdown files should contain a frontmatter section at the top with a required key `template`. Frontmatter is written in YAML. The `template` key should be the path to a Javascript/JSX file in the template directory that would be used as the [template](#templates) for this file. The path is relative to the template directory and does not include the file extension. For example, the file `src/templates/layouts/Home.tsx` can be set as the template by specifying `layouts/Home`:
+
+```markdown
+---
+template: 'layouts/Home'
+title: 'Some Heading'
+custom_key: 'custom value'
+---
+
+# Some Heading
+
+Some text.
+
+```
+
+Other than the required `template` key, frontmatter can contain any other arbitrary keys which would be passed directly to the template.
+
+Norite uses the remark/rehype ecosystem from [unified.js](https://unifiedjs.com/) to parse and render markdown. It includes some plugins by default - [smartypants](https://github.com/silvenon/remark-smartypants), [github flavored markdown](https://github.com/remarkjs/remark-gfm) and [syntax highlighting](https://github.com/wooorm/refractor) with [prismjs](https://prismjs.com/). Refer to the markdown section of the [config](#config) to see how to toggle these and to add custom remark or rehype plugins.
+
+## index.json
+
+All files named `index.json` in the content directory are also converted to HTML and output as `index.html`. It should contain a required key `template` containing the path to a template file similar to markdown. All other keys in the JSON would be passed directly to the template as frontmatter. This exists as a convenient alternative to a "frontmatter-only" `.md` file or for those pages of the website that only need data to render and don't need to process any markdown.
+
+Example:
+```json
+{
+    "template": "pages/Projects",
+    "title": "Projects",
+    "desc": "Projects I have worked on:",
+    "projects": [
+        {"name": "project 1", "url": "github.com/abcd/p1"},
+        {"name": "project 2", "url": "example.com/p2"},
+        {"name": "project 3", "url": "github.com/abcd/p3"}
+    ]
+}
+```
+
+## Custom Files
+
+Any files in the content directory with their filename in this format - `[filename.ext].json`, are also treated as content. They function exactly the same as `index.json` above, except they will output a file with the filename given between the square brackets. These can be used to create non-HTML files (eg. `[rss.xml].json`, `[sitemap.xml].json`) or can also create HTML files that are not `index.html` (eg. `[about.html].json`).
+
 
 # Templates
 
-Templates are [Jinja2](https://palletsprojects.com/p/jinja) files present in the `source/templates` folder. Files inside this folder can be placed in any preferable directory structure.  The only required template file is `index.html` placed at the root of the templates folder, this template is used as the default for all pages if no other template is specified.
+Templates are Javascript functions that define how norite renders content into HTML. Any Javascript or JSX file that returns a function as it's default export is considered a valid template. The function would be called once for each [content](#content) file that specifies it as it's template, and should return either a string or JSX. As it executes at build time it can use any custom logic to generate HTML, use npm libraries, fetch data from databases/CMS/APIs etc. Each time the function is called it is provided with a [context](#context-object) object as the first argument, which contains all the relevant details, rendered markdown and frontmatter for that specific content file. When working in Typescript, norite also provides two types `Component` and `Template`.
 
-All jinja2 templates rendered as pages and all templates embedded inside markdown receive the exact same context. This context contains the following 2 variables:
-
-- `page`: A `Page()` object representing the current page, 
-- `config`: A python `dict()` containing all variables from `norite.toml`
-
-Special templates, such as templates for sitemap.xml, rss/atom templates and robots.txt receive a variable called `root` instead of `page` containing a `Page()` object representing the root, as there is no "current page" for these templates.
-
-To print the entire context received by any template you can add `{% debug %}` anywhere in the template.
-
-In norite, all files that will render to a HTML page or folders that contain files that render to a HTML page are called "page" and are represented by a `Page()` object. All other files are called "asset" and are represented by a `Asset()` object, with is just an alias for `Page()` named differently to make it easy to differentiate and reduce confusion.
-
-Each `Page()` (or `Asset()`) object has the following properties available:
-- [page.content](https://github.com/prdx23/norite/wiki#pagecontent)
-- [page.permalink](https://github.com/prdx23/norite/wiki#pagepermalink)
-- [page.path](https://github.com/prdx23/norite/wiki#pagepath)
-- [page.pages](https://github.com/prdx23/norite/wiki#pagepages)
-- [page.assets](https://github.com/prdx23/norite/wiki#pageassets)
-- [page.parent](https://github.com/prdx23/norite/wiki#pageparent)
-- [page.root](https://github.com/prdx23/norite/wiki#pageroot)
-- [page.is_leaf](https://github.com/prdx23/norite/wiki#pageis_leaf)
-- [page.is_page](https://github.com/prdx23/norite/wiki#pageis_page-and-pageis_asset)
-- [page.is_asset](https://github.com/prdx23/norite/wiki#pageis_page-and-pageis_asset)
-- [page.raw_content](https://github.com/prdx23/norite/wiki#pageraw_content)
-
-
-### `page.content`
-A string containing this page's markdown content rendered as HTML. This will be empty for `index.toml` and `index.json` style pages.
-
-Example:
-```jinja2
-{{ page.content | safe }}
-```
-  
-
-### `page.permalink`
-A string containing this page's relative URL. Always starts with a `/`. If the `page` object represents a folder that has no [index file](https://github.com/prdx23/norite/wiki#index-files) associated with it, then the permalink will be empty.
-
-Example:
-```jinja2
-{{ page.permalink }}
-```
-  
-
-### `page.path`
-A python [Path()](https://docs.python.org/3/library/pathlib.html) object representing the file behind this page.
-
-Example:
-```jinja2
-<p>filename: {{ page.path.name }} + {{ page.path.suffix }}</p>
+An simple string template might look like this:
+```js
+function example(context) {
+    return `<html>
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>${context.frontmatter.title}</title>
+        </head>
+        <body>
+            <header> ${context.frontmatter.title} </header>
+            <main> ${context.content} </main>
+            <footer> updated on: ${context.frontmatter.date} </footer>
+        </body>
+    </html>`
+}
+export default example
 ```
 
+In a typical website, templates can be composed using components and JSX:
+```tsx
+// src/templates/layouts/BaseLayout.tsx
 
-### `page.pages`
-A list of `Page()` objects containing the immediate child pages for this page. Pages can be both child markdown files or folders containing markdown files.
+import { Component } from 'norite'
 
-Example:
-```jinja2
-<nav>
-    {% for inner_page in page.pages %}
-        <a href='{{ inner_page.permalink }}'> {{ inner_page.custom_title }} </a>
-    {% endblock %}
-</nav>
-```
-Note: here `custom_title` is an assumed custom variable in frontmatter.
+type BaseProps = {
+    title?: string,
+    class?: string,
+}
+export const BaseLayout: Component<BaseProps> = (props) => {
 
+    let title = props.title ?? 'example.com'
 
-### `page.assets`
-A list of `Asset()` objects containing all assets present alongside this page. Assets can be any non-markdown files or folders containing all kinds of files other than markdown.
-
-Example:
-```jinja2
-{% for images in page.assets %}
-    <img src='{{ image.permalink }}' />
-{% endblock %}
-```
-
-
-### `page.parent`
-A `Page()` object containing this page's parent page. This would be `None` if the page is the root of the tree.
-
-Example:
-```jinja2
-<a href='{{ page.parent.permalink }}'> Go Back! </a>
-
-<!-- sibling pages -->
-{% for sibling in page.parent.pages %}
-    {{ sibling }}
-{% endblock %}
+    return <html lang="en">
+        <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>{title}</title>
+            <meta name="title" content={title} />
+        </head>
+        <body class={props.class}>
+            {props.children}
+        </body>
+    </html>
+}
 ```
 
+```tsx
+// src/templates/pages/Home.tsx
 
-### `page.root`
-A `Page()` object containing the root of the tree, usually the website's homepage.
+import { Template, Render } from 'norite'
+import { BaseLayout } from '../layouts/BaseLayout'
 
-Example:
-```jinja2
-<a href='{{ page.root.permalink }}'> home </a>
-
-<!-- extract one section of the website from multiple -->
-{% set blogs_section = page.root.pages | selectattr('section_name', 'blogs') %}
-{% for article in blogs_section.pages %}
-    {{ article.permalink }}
-{% endblock %}
+const Home: Template = (context) => {
+    return <BaseLayout title={context.frontmatter.title}>
+        <header>{context.frontmatter.title}</header>
+        <main>
+            <Render tag='div' html={context.content} />
+        </main>
+        <footer>updated on: {context.frontmatter.date}</footer>
+    </BaseLayout>
+}
+export default Home
 ```
-Note: here `section_name` is an assumed custom variable defined in frontmatter of all subsections of the homepage.
 
+Note: norite works with both JSX and TSX, Typescript is optional.
 
-### `page.is_leaf`
-Boolean that indicated whether the `page` is a leaf node and has no further child pages.
+The only difference between components and templates is that components receive "props" as their first parameter such that they can be used by other components or templates, and templates receive a [context](#context-object) object as the first parameter and are the final step that return a string or JSX to be rendered into HTML.
 
-Example:
-```jinja2
-{{ page.is_leaf }}
+Norite's JSX runtime currently uses [preact](https://preactjs.com/) under the hood which will escape all html tags by default. This can be bypassed by using preact's `dangerouslySetInnerHTML` but since this code only runs at build time inside a template, norite provides a convenient custom tag to do the same thing - `<Render />`. The `<Render />` tag has two attributes: `tag` (name of the tag to use as the container) and `html` (string containing html) and can be used like this:
+
+```tsx
+<Render tag='div' html={context.content} />
+```
+
+## JSX
+
+Logic can be added inside JSX using Javascript expressions, similar to any other framework using JSX. Norite's JSX runtime currently uses [preact](https://preactjs.com/) under the hood so any JSX considered valid by preact is also valid for norite. Here are some examples -
+
+Conditionally rendering a tag:
+```tsx
+const Text: Component<{showHeading: boolean}> = (props) => {
+    return <div>
+        {props.showHeading && <h1>heading</h1>}
+        <p>some text</p> 
+    </div>
+}
 ```
 
 
-### `page.is_page` and `page.is_asset`
-Booleans that can be used to check if `page` represents a page or an asset.
+Looping through a list:
+```tsx
+export const Navbar: Component = () => {
 
-Example:
-```jinja2
-{{ page.is_page }}
-{{ page.is_asset }}
+    const links = [
+        { href: '/articles', name: 'Articles' },
+        { href: '/projects', name: 'Projects' },
+        { href: '/about', name: 'About' },
+    ]
+
+    return <nav role='navigation'>
+        <ul> {links.map(link => {
+            return <li> <a href={link.href}>{link.name}</a> </li>
+        })}</ul>
+    </nav>
+}
 ```
 
 
-### `page.raw_content`
-A string containing this page's ***raw*** markdown content after all jinja2 templates embedded in it have been rendered but before it has been rendered to HTML. This will be empty for `index.toml` and `index.json` style pages.
+Content or JSX defined inside a tag is passed into `props.children`:
+```tsx
+const Text: Component = (props) => {
+    return <p class='custom-text'>{props.children}</p>
+}
 
-Example:
-```jinja2
-{{ page.raw_content }}
+const Example: Component = () => {
+    return <div>
+        <Text> here is some text </Text>
+    </div>
+}
 ```
 
 
-## Templates - Custom global functions
-In addition to the builtin [global functions provided by jinja2](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-global-functions) norite provides the following additional functions:
-- [now()](https://github.com/prdx23/norite/wiki#now)
-- [datetime()](https://github.com/prdx23/norite/wiki#datetime)
+As an alternative to named `<slot>` tags, multiple JSX elements can be passed in as props and used as needed:
+```tsx
+import { Component, JSXElement } from 'norite'
 
-### `now()`
-Returns the current time in UTC as a python [Datetime()](https://docs.python.org/3/library/datetime.html) object.
+type Props = {
+    nav: JSXElement,
+    content: JSXElement,
+}
+const Layout: Component<Props> = (props) => {
+    return <main>
+        <header>{props.nav}</header>
+        <section>{props.content}</section>
+    </main>
+}
 
-Example:
-```jinja2
-{{ now() }}
-```
+const Example: Component = () => {
+    const nav = <nav>
+        <a href='/'>home</a>
+    </nav>
 
-### `datetime()`
-Alias for python's [Datetime()](https://docs.python.org/3/library/datetime.html) class.
+    const content = <div> Hello world! </div>
 
-Example:
-```jinja2
-{{ datetime(2022, 6, 12, hour=4) }}
-{{ datetime.fromisoformat('2022-06-12') }}
-{{ datetime.today() }}
-```
-
-
-## Templates - Custom filters
-In addition to the builtin [filters provided by jinja2](https://jinja.palletsprojects.com/en/3.1.x/templates/#list-of-builtin-filters) norite provides the following additional filters:
-- [all_pages](https://github.com/prdx23/norite/wiki#all_pages)
-- [strftime](https://github.com/prdx23/norite/wiki#strftime)
-- [markdown](https://github.com/prdx23/norite/wiki#markdown-and-md)
-- [md](https://github.com/prdx23/norite/wiki#markdown-and-md)
-- [highlight](https://github.com/prdx23/norite/wiki#highlight-and-hl)
-- [hl](https://github.com/prdx23/norite/wiki#highlight-and-hl)
-- [date_sort](https://github.com/prdx23/norite/wiki#date_sort)
-- [weight_sort](https://github.com/prdx23/norite/wiki#weight_sort)
-
-
-### `all_pages`
-Get a list of `Page()` objects for all child pages at all nested levels below this page.
-
-Example:
-```jinja2
-{{ page | all_pages }}
-
-<!-- all pages for the entire website -->
-{{ page.root | all_pages }}
+    return <Layout nav={nav} content={content} />
+}
 ```
 
 
-### `strftime`
-Format the input date or time with a [strftime](https://strftime.org/) based format.
+## Context Object
 
-Example:
-```jinja2
-{{ now() | strftime('%Y-%m-%d') }}
-{{ datetime(2022, 6, 12) | strftime(format='%b %e, %Y') }}
+When the function in a template file is executed at build time to render a template, it is given a `Context` object as the first and only parameter. The `Context` object provides data and metadata for rendering a content file including its HTML content and frontmatter. The `Context` object has the following keys:
+
+```ts
+type Context = {
+    content: string,
+    frontmatter: any,
+    slug: string,
+    globals: {
+        [k: string]: any,
+    },
+    nodes: {
+        type: 'page' | 'asset',
+        slug: string,
+        content: string,
+        frontmatter: any,
+    }[]
+}
+```
+
+### key: **content**
+This contains the generated HTML string for the file's markdown content. It can be used directly if the function returns a string, or can be included in JSX using the `<Render />` tag, which allows un-escaped HTML:
+```tsx
+import { Template, Render } from 'norite'
+
+// string
+const Example: Template = (context) => {
+    return `<section>
+       <div>${context.content}</div> 
+    </section>`
+}
+
+// JSX
+const Example: Template = (context) => {
+    return <section>
+        <Render tag='div' html={context.content} />
+    </section>
+}
+```
+
+If the content file is JSON, `content` would be an empty string.
+
+### key: **frontmatter**
+This contains the frontmatter data from the top of the markdown file, or if the content file is JSON it would contain all keys of that JSON file.
+
+### key: **slug**
+The final URL this file would have, relative to the root, eg. `/about` or `/projects/project1.html`.
+
+### key: **globals**
+This contains the object assigned to the `globals` key in the [config](#config) file. It is the same for all content files.
+
+### key: **nodes**
+This is a list of all files that norite is going to process to generate the website, along with their details. This is useful in cases where you might want the list of assets in a folder to include in this template, access content or frontmatter of other content pages (eg. linking to other articles at the bottom of an article, or making a list of articles), for generating navigation elements and pages, generating files like `rss.xml` and `sitemap.xml` etc.
+
+Example: generating a list of articles -
+```tsx
+import { compareAsc, format } from 'date-fns'
+import { Component, Render } from 'norite'
+
+export const ArticleList: Component = (ctx) => {
+
+    const articles = ctx.nodes
+        .filter(x => x.type == 'page')
+        .filter(x => x.slug.startsWith('/articles/'))
+        .sort((x , y) => compareAsc(x.frontmatter.date, y.frontmatter.date))
+        .reverse()
+
+    return  <ul class='articles-ul' role='list'>
+        {articles.map(article => {
+            return <li>
+                <span>
+                    {format(article.frontmatter.date, 'MMM y')}
+                </span>
+                <a href={`${article.slug}`}>
+                    {article.frontmatter.title}
+                </a>
+            </li>
+        })}
+    </ul>
+}
 ```
 
 
-### `markdown` and `md`
-Interpret the input string as markdown and return rendered HTML. This filter is also useful for turning markdown strings stored inside `index.toml` or `index.json` to HTML.
+## Custom Import
 
-Example:
-```jinja2
-{{ 'this *is* [markdown](https://commonmark.org/)!' | markdown | safe }}
-{{ page.description | markdown | safe }}
+Norite has support for a custom import syntax that work for `.css`, `.js` and `.ts` files:
 
-<!-- shorter version -->
-{{ 'this *is* [markdown](https://commonmark.org/)!' | md | safe }}
-{{ page.description | md | safe }}
-```
-Note: here `description` is an assumed custom variable in frontmatter.
-
-
-### `highlight` and `hl`
-Interpret the input string as code and return rendered HTML. It takes the language name and optional keyword arguments as input, which are then passed directly into [pygments](https://pygments.org/)' `HtmlFormatter`. Some useful keyword arguments are `hl_lines`, `linenostart` and `linespans`, refer to [pygment's documentation](https://pygments.org/docs/formatters/#HtmlFormatter) for a full list of supported arguments.
-
-Example:
-```jinja2
-{{ 'evens = [x for x in range(100) if x % 2 == 0]' | highlight('python') | safe }}
-{{ page.code_snippet | highlight('js', linenostart=4) | safe }}
-
-<!-- shorter version -->
-{{ 'evens = [x for x in range(100) if x % 2 == 0]' | hl('python') | safe }}
-{{ page.code_snippet | hl('js', linenostart=4) | safe }}
-```
-Note: here `code_snippet` is an assumed custom variable in frontmatter.
-
-
-### `date_sort`
-If a list of `Page()` objects contains pages that specified a date in their frontmatter using the `date` variable, it can be sorted using this filter. This is basically an alternate filter to a more verbose version of the same that can be built using the builtin `sort()`.
-
-Example:
-```jinja2
-{{ page.pages | date_sort() }}
-{{ page.pages | date_sort(reverse=True) }}
+```ts
+import cssPath from 'bundle:../css/main.css'
+import scriptPath from 'bundle:../js/script.ts'
 ```
 
+Paths are relative to the file importing them. When imported with the `bundle:<filepath>` syntax these files will be processed, bundled and included in a directory called `bundle` in the built website. It returns a string containing the path of the generated bundle, which can then be used in a template like this:
 
-### `weight_sort`
-If a list of `Page()` objects contains pages that specified a weight in their frontmatter using the `weight` variable, it can be sorted using this filter. This is basically an alternate filter to a more verbose version of the same that can be built using the builtin `sort()`.
+```tsx
+import { Component } from 'norite'
+import cssPath from 'bundle:../css/global.css'
+import scriptPath from 'bundle:../js/main.ts'
 
-Example:
-```jinja2
-{{ page.pages | weight_sort() }}
-{{ page.pages | weight_sort(reverse=True) }}
+export const Example: Component = () => {
+    return <html>
+        <head>
+            {/* ... other tags */}
+            <link rel='stylesheet' href={cssPath} />
+        </head>
+        <body>
+            {/* ... other tags */}
+            <script src={scriptPath}></script>
+        </body>
+    </html>
+}
+```
+
+For `.css` files, all other css files imported by that file along with assets like fonts or images referenced in them would all be bundled automatically. CSS would also be pre-processed by PostCSS and can include things like nested CSS or tailwind syntax if the relevant PostCSS plugins are installed. For `.js` and `.ts` files, all imports inside those files, including npm libraries, would also be automatically bundled and Typescript would be transpiled to Javascript. These `.js` and `.ts` files are only bundled and included in the built website, and are not executed at build time when the template is rendered unlike other normal imports.
+
+
+# Config
+
+The config for norite is specified in a file called `norite.config.js` placed at the root of the project directory. This file can be left empty, but it should exist, as norite uses this file to determine the project's root directory. Config includes the following keys:
+
+```ts
+type Config = {
+
+    globals: {
+        [k: string]: any,
+    },
+
+    contentDir: string,
+    
+    templatesDir: string,
+    
+    outputDir: string,
+
+    markdown: {
+        enableSmartypants: boolean,
+        enableGfm: boolean,
+        enableSyntaxHighlighting: boolean,
+        
+        remarkPlugins: any[],
+        rehypePlugins: any[],
+    },
+
+    enablePostCSS: boolean,
+
+    server: {
+        host: string,
+        port: number,
+    },
+}
+```
+
+## globals
+default: `{}`
+
+This object can contain any data, which will be included as part of the `globals` key of the [context](#context-object) object sent to every template. This is useful to store data needed by many templates like eg. URL origin (example.com), website title, author name, etc.
+
+## contentDir
+default: `src/content`
+
+Path of directory containing all [content](#content). Path is relative to project root.
+
+## templateDir
+default: `src/templates`
+
+Path of directory containing all [templates](#templates). Path is relative to project root.
+
+
+## outputDir
+default: `dist`
+
+Path of directory where final generated website would be saved. Path is relative to project root.
+
+
+## markdown
+default:
+```js
+{
+    enableSmartypants: true,
+    enableGfm: true,
+    enableSyntaxHighlighting: true,
+    remarkPlugins: [],
+    rehypePlugins: [],
+}
+```
+
+Config for markdown. The three plugins included by default in norite can be toggled ([smartypants](https://github.com/silvenon/remark-smartypants), [gfm](https://github.com/remarkjs/remark-gfm) & [syntax highlighting](https://github.com/wooorm/refractor)) and custom [remark plugins](https://github.com/remarkjs/remark/blob/main/doc/plugins.md) or [rehype plugins](https://github.com/rehypejs/rehype/blob/main/doc/plugins.md) can be added.
+
+Plugins can be included either directly:
+```js
+import Plugin1 from 'remark-plugin1'
+import Plugin2 from 'remark-plugin1'
+
+// in config -
+remarkPlugins: [ Plugin1, Plugin2 ],
+```
+
+Or can be lists containing the plugin and its options:
+```js
+remarkPlugins: [ Plugin1, [Plugin2, {opts1: true, opts2: false}] ],
+```
+
+## enablePostCSS
+default: `true`
+
+Toggle the PostCSS integration. If enabled, it will look for a `postcss.config.js` file in your project root and pre-process all CSS files according to that PostCSS config.
+
+## server
+default:
+```js
+{
+    host: 'localhost',
+    port: 2323,
+}
+```
+
+Config for the development server when the `norite dev` CLI command is used. The server will watch the [content](#contentdir) and [template](#templatedir) directories and automatically reload on changes. Host can be set to `0.0.0.0` to allow access to other devices on the same network.
+
+
+## Example Config
+
+The config object is returned as the default export from `norite.config.js` file. Here's how a config might look:
+
+```js
+import remarkMath from 'remark-math'
+import rehypeKatex from 'rehype-katex'
+
+export default {
+
+    globals: {
+        origin: 'https://example.com',
+        title: 'Website Title',
+    },
+
+    markdown: {
+        remarkPlugins: [ remarkMath ],
+        rehypePlugins: [ [rehypeKatex, {fleqn: true}] ],
+    },
+
+    contentDir: 'src/content',
+    templatesDir: 'src/templates',
+    outputDir: 'dist',
+}
 ```
 
 
-# Syntax Highlighting
 
-Any code inside markdown present inside fenced code blocks (inside ` `` `  or ` ``` ``` `) is automatically syntax highlighted via [pygments](https://pygments.org/). If you want to manually highlight any strings containing code you can use the `highlight` or `hl` filters that norite provides.
+# Advanced Features
 
-The HTML representing the code is annotated using CSS classes, and no colors will show up until the definitions for those CSS classes (aka a pygments theme) is provided. There are a number of ways to provide the theme:
+Norite is written to be simple, flexible and lightweight, which means it intentionally excludes many advanced features present in other static website generators such as image optimizations, i18n, SEO management, integration with CMS or APIs etc.. Norite's main intention is to provide core building blocks around templates written as normal Javascript functions.
 
-1. To use one of pygment's [builtin themes](https://pygments.org/styles/), norite provides an helper function - `get_syntax_css()`:
-    ```jinja2
-    <head>
-        <style> {{ get_syntax_css('material') }} </style>
-    </head>
-    ```
-2. Provide the theme as an external CSS file. You can build your own, use one from [this repo](https://github.com/richleland/pygments-css), or look for pygments themes on the internet.
-3. Use the shell command `pygmentize` provided by pygments to generate an CSS file for one of the builtin themes:
-   ```shell
-   pygmentize -S material -f html -a .highlight > syntax.css
-   ```
+This means most of these advanced features can be implemented directly in Javascript using general npm libraries, for example:
+- Using [sharp](https://sharp.pixelplumbing.com/) for image optimization.
+- Fetching data from CMS and APIs directly.
+- Writing a custom component to generate SEO meta tags using frontmatter and the data from [globals](#globals) key in config.
+- Implementing a tag system by including tags in frontmatter and using a normal js `.filter()` function to filter the list of pages provided in [context](#context-object).
+- Installing any template engine like [handlebars](https://github.com/handlebars-lang/handlebars.js), [mustache](https://github.com/janl/mustache.js/) etc. and using it to generate the strings that norite templates return.
+- Even markdown is optional as content can consist purely of JSON files with relevant metadata to render templates and assets.
 
+Similarly, norite doesn't have the concept of plugins, as norite can use normal Javascript functions or libraries to provide the same functionality.
 
-# Rss / Atom Feeds
-
-Norite has the option to parse custom rss / atom templates if enabled in the config. As norite's goal is to provide as much flexibility as possible for the website's structure, it cannot automatically generate a rss/atom feed for it and you would have to provide your own template.
-
-To provide the template for feeds, place a `rss.xml` or `atom.xml` named file in `source/templates`. In this file you can describe your custom feed using jinja2 templates. Refer to the documentation for [rss](http://www.rssboard.org/rss-specification) and [atom](https://validator.w3.org/feed/docs/atom.html) to get started.
-
-Here's an example RSS template:
-```jinja2
-<rss version="2.0">
-    <channel>
-        <title>{{ config['feed_name'] }}</title>
-        <link>{{ config['baseurl'] ~ root.permalink }}</link>
-        <description>{{ root.rss_description }}</description>
-        <language>en-us</language>
-        <lastBuildDate>
-            {{- now() | strftime('%a, %d %b %Y %H:%M:%S GMT') -}}
-        </lastBuildDate>
-        <generator>Norite</generator>
-        <managingEditor>Add email here with name</managingEditor>
-        <docs>http://www.rssboard.org/rss-specification</docs>
-        <copyright>Copyright {{ now() | strftime('%Y') }}</copyright>
-
-        {%- for page in root.pages | date_sort(reverse=True) %}
-        <item>
-            <title>{{ page.title }}</title>
-            <link>{{ config['baseurl'] ~ page.permalink }}</link>
-            <description>{{ page.description }}</description>
-            <guid>{{ config['baseurl'] ~ page.permalink }}</guid>
-            <pubDate>
-                {{- page.date | strftime('%a, %d %b %Y %H:%M:%S GMT') -}}
-            </pubDate>
-        </item>
-        {%- endfor %}
-    </channel>
-</rss>
-```
-
-And an example Atom template:
-```jinja2
-<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-    <id>{{ config['baseurl']}}</id>
-    <title>{{ config['feed_name'] }}</title>
-    <link href="{{ config['baseurl'] ~ root.permalink }}"/>
-    <link rel="self" href="{{ '/' ~ config['rss']['filename'] }}"/>
-    <updated>{{- now().astimezone().isoformat() -}}</updated>
-    <author>
-        <name> add name here </name>
-        <email> add email here </email>
-    </author>
-    <rights>Copyright {{ now() | strftime('%Y') }}</rights>
-    <icon>/icon.jpg</icon>
-    <logo>/logo.jpg</logo>
-    <generator uri="https://github.com/prdx23/norite">Norite</generator>
-
-    {%- for page in root.pages | date_sort(reverse=True) %}
-    <entry>
-        <title>{{ page.title }}</title>
-        <id>{{ config['baseurl'] ~ page.permalink }}</id>
-        <updated>{{- page.date.isoformat() -}}</updated>
-        <link rel="alternate" href="{{ config['baseurl'] ~ page.permalink }}"/>
-        <summary>{{ page.description }}</summary>
-        <published>{{- page.date.isoformat() -}}</published>
-    </entry>
-    {%- endfor %}
-</feed>
-```
-
-Modify the for loops in the above examples to match the structure of your website.
-
-# Sass
-
-Norite has the option to also compile [sass stylesheets](https://sass-lang.com/) when building the website. Enable sass compilation in the config, place `.sass` or `.scss` files in `sources/sass` and when the website is built, compiled CSS files will be placed in `dist/css` folder. Norite can use two different sass compilers, both with their pros and cons:
-
-### libsass
-To use libsass, install it by running `pip install libsass`.  
-**pros**: very fast compile times, loaded directly as a python module.  
-**cons**: [libsass C implementation](https://github.com/sass/libsass), on which the python module is based, has been deprecated and no longer receives new updates, but is still maintained.  
-
-### dartsass
-To use dartsass, install the compiler by following the instructions given in their [documentation](https://sass-lang.com/install).   
-**pros**: Is considered the reference implementation for sass, contains all the new features.  
-**cons**: norite has to call into dart-sass as an external subprocess, resulting in much slower compile time.  
+Basically norite trades off convenience and speed (if no existing npm library implements your feature) for simplicity, having almost no limitations on what you can do with your website and not needing to learn custom template syntax or special framework specific processes to be able to use these features.
